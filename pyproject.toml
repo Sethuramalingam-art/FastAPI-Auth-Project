@@ -1,0 +1,23 @@
+[project]
+name = "fastapi-auth-project"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Sethuramalingam Duraisamy", email = "59419619+Sethuramalingam-art@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "aiosqlite>=0.22.1",
+    "fastapi>=0.168.5",
+    "fastapi-users[sqlalchemy]>=15.0.5",
+    "imagekitio>=5.13.0",
+    "uvicorn[standard]>=0.58.0",
+]
+
+[project.scripts]
+fastapi-auth-project = "fastapi_auth_project:main"
+
+[build-system]
+requires = ["uv_build>=0.13.14,<0.14.0"]
+build-backend = "uv_build"
