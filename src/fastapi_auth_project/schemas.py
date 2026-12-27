@@ -1,10 +1,10 @@
 from pydantic import BaseModel
 
-class Post(BaseModel):
+class PostCreate(BaseModel):
     title: str
     content: str
 
-class Postresponse(BaseModel):
+class PostResponse(BaseModel):
     id: str
     title: str
     content: str
