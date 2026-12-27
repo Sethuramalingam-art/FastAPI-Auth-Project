@@ -4,6 +4,8 @@ from fastapi_auth_project.db import Post, get_async_session, create_db_and_table
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from contextlib import asynccontextmanager
+from app_images import imagekit
+from imagekito.models.UploadFileRequestOptions import UploadFileRequestOptions
 
 
 @asynccontextmanager
