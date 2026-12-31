@@ -4,8 +4,11 @@ from fastapi_auth_project.db import Post, get_async_session, create_db_and_table
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from contextlib import asynccontextmanager
-from app_images import imagekit
-from imagekito.models.UploadFileRequestOptions import UploadFileRequestOptions
+from fastapi_auth_project.image import imagekit
+import os
+import shutil
+import uuid
+import tempfile
 
 
 @asynccontextmanager
@@ -41,17 +44,37 @@ app=FastAPI(lifespan=lifespan)
 
 @app.post("/upload")
 async def upload_file(file: UploadFile = File(...), caption: str = Form(""), session: AsyncSession = Depends(get_async_session)):
-    file_content = await file.read()
-    file_name = file.filename
-    file_type = file.content_type
-    url = f"/files/{file_name}"  # You can modify this to generate a proper URL for the uploaded file
+    temp_file_path = None
+    try:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=os.path.splitext(file.filename or "")[1]) as temp_file:
+            temp_file_path = temp_file.name
+            shutil.copyfileobj(file.file, temp_file)
 
-    new_post = Post(caption=caption, url=url, file_type=file_type, file_name=file_name)
-    session.add(new_post)
-    await session.commit() #auto create id for new_post
-    await session.refresh(new_post)
+        with open(temp_file_path, "rb") as f:
+            upload_result = imagekit.files.upload(
+                file=f,
+                file_name=file.filename or "upload",
+                use_unique_file_name=True,
+                tags=["backend-upload"],
+            )
 
-    return Post(id=new_post.id, caption=new_post.caption, url=new_post.url, file_type=new_post.file_type, file_name=new_post.file_name)
+        post = Post(
+            caption=caption,
+            url=upload_result.url,
+            file_type="video" if (file.content_type or "").startswith("video/") else "image",
+            file_name=upload_result.name
+        )
+        session.add(post)
+        await session.commit()
+        await session.refresh(post)
+        return post
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        if temp_file_path and os.path.exists(temp_file_path):
+            os.unlink(temp_file_path)
+        file.file.close()
 
 @app.get("/feed")
 async def get_feed(session: AsyncSession = Depends(get_async_session)):
