@@ -1,5 +1,7 @@
+import os
 import uuid
 from typing import Optional
+from dotenv import load_dotenv
 from fastapi import Depends, Request
 from fastapi_users import BaseUserManager, FastAPIUsers, UUIDIDMixin, models
 from fastapi_users.authentication import (
@@ -10,7 +12,8 @@ from fastapi_users.authentication import (
 from fastapi_users.db import SQLAlchemyUserDatabase
 from fastapi_auth_project.db import User, get_user_db
 
-SECRET = "U3NDMOEylYIobG_h3OTOhP_4UAt3mEmOapvY04X7S4o"
+load_dotenv()
+SECRET = os.environ["JWT_SECRET"]
 
 
 class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
